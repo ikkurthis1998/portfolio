@@ -1,4 +1,4 @@
-use super::ui::{Chips, StepCopy, Steps, TextLink, EMAIL, THELIVI_IOS_URL, THELIVI_URL};
+use super::ui::{StepCopy, Steps, TextLink, EMAIL};
 use leptos::prelude::*;
 use leptos_meta::{Meta, Title};
 
@@ -15,16 +15,14 @@ struct Tier {
 struct Offer {
     name: &'static str,
     summary: &'static str,
-    tiers: [Tier; 3],
+    tiers: &'static [Tier],
 }
 
 const OFFERS: &[Offer] = &[
     Offer {
         name: "A custom AI assistant for your product or team",
-        summary: "An AI assistant that chats, searches the web, uses your tools and data, remembers context and shows its sources. Set up on Thelivi, or built into your own site or app.",
-        tiers: [
-            Tier { name: "Ready on Thelivi", price: "$99", delivery: "2 days",
-                scope: "I set it up on Thelivi, the AI assistant I built and run: a project with your instructions and files, web search, memory of context, answers that show their sources, and scheduled runs such as a weekly summary. Thelivi is currently free to use." },
+        summary: "An AI assistant built into your site or app. It searches the web and your data, remembers context and shows its sources.",
+        tiers: &[
             Tier { name: "Custom", price: "$600", delivery: "10 days",
                 scope: "An assistant built into your own website or app: chat that searches the web and your data, remembers context and shows its sources, plus an admin page to manage it. You own the code and data." },
             Tier { name: "Custom + integrations", price: "$1,800", delivery: "21 days",
@@ -34,7 +32,7 @@ const OFFERS: &[Offer] = &[
     Offer {
         name: "Audit of an AI-built app, with a fixed quote to launch",
         summary: "Built with Lovable, Replit, Bolt or Cursor and almost working? I find what stands between you and launch and give you a fixed price instead of open-ended hourly billing.",
-        tiers: [
+        tiers: &[
             Tier { name: "Audit", price: "$150", delivery: "3 days",
                 scope: "I run the app and read the code, then send a written list of launch blockers (security, auth, payments, data, deployment) with a fixed quote to fix them." },
             Tier { name: "Audit + quick fixes", price: "$450", delivery: "5 days",
@@ -46,7 +44,7 @@ const OFFERS: &[Offer] = &[
     Offer {
         name: "App Store / Play Store review readiness",
         summary: "Stuck before submitting, or rejected? I check your app against the review rules that most often block launches and fix what’s needed.",
-        tiers: [
+        tiers: &[
             Tier { name: "Check", price: "$120", delivery: "2 days",
                 scope: "A review against store requirements (account deletion, privacy labels, permission prompts, metadata) and a list of fixes." },
             Tier { name: "Fix + submit", price: "$500", delivery: "7 days",
@@ -83,7 +81,7 @@ pub fn HirePage() -> impl IntoView {
                             <div class="offer-name"><p class="num">{format!("{:02}", i + 1)}</p><h3 class="t-display">{o.name}</h3></div>
                             <p class="t-prose">{o.summary}</p>
                         </div>
-                        <ul class="grid-3 tiers">{o.tiers.iter().map(|t| view! {
+                        <ul class=if o.tiers.len() == 2 { "grid-2 tiers" } else { "grid-3 tiers" }>{o.tiers.iter().map(|t| view! {
                             <li class="card tier-card">
                                 <p class="tier-name">{t.name}</p>
                                 <p class="t-display">{t.price}</p>
@@ -96,24 +94,10 @@ pub fn HirePage() -> impl IntoView {
             </section>
 
             <section class="split" aria-labelledby="proof-thelivi">
-                <div class="lead"><p class="eyebrow">"Proof / Thelivi"</p><h2 id="proof-thelivi" class="t-display">"An AI assistant"<br/>"I built solo and run."</h2></div>
+                <div class="lead"><p class="eyebrow">"Selected work"</p><h2 id="proof-thelivi" class="t-display">"Thelivi"</h2></div>
                 <div class="prose">
-                    <p class="t-prose">"Thelivi is a general AI assistant for ideas to explore, decisions to make and work to track. It searches the web and your files, remembers context, runs scheduled tasks and shows its sources."</p>
-                    <p class="t-prose">"It has a web app and an iPhone app on the App Store. I designed, built and run it on my own."</p>
-                    <Chips items=vec!["Go".into(), "Next.js".into(), "SwiftUI".into()]/>
-                    <div class="proof-links">
-                        <TextLink href=THELIVI_URL.into() label="Try Thelivi" external=true/>
-                        <TextLink href=THELIVI_IOS_URL.into() label="iPhone app" external=true aria_label="Thelivi iPhone app on the App Store"/>
-                    </div>
-                </div>
-            </section>
-
-            <section class="split" aria-labelledby="proof-vihari">
-                <div class="lead"><p class="eyebrow">"Proof / Vihari"</p><h2 id="proof-vihari" class="t-display">"A native trip tracker"<br/>"for iOS and Android."</h2></div>
-                <div class="prose">
-                    <p class="t-prose">"Vihari is two native apps, SwiftUI on iOS and Jetpack Compose on Android. It records trips in the background, turns them into stops, routes and trips, and keeps your location history on your phone."</p>
-                    <Chips items=vec!["SwiftUI".into(), "Jetpack Compose".into()]/>
-                    <div class="proof-links"><TextLink href="/vihari/privacy".into() label="Privacy policy"/></div>
+                    <p class="t-prose">"I shipped Thelivi on the web, iPhone and iPad. The Android app is in closed beta. Thelivi searches the web and your files, cites its sources and can run scheduled tasks such as a daily briefing."</p>
+                    <TextLink href="/projects/intelligence".into() label="Explore Thelivi"/>
                 </div>
             </section>
 
@@ -153,7 +137,7 @@ mod tests {
         for o in OFFERS {
             text.push_str(o.name);
             text.push_str(o.summary);
-            for t in &o.tiers {
+            for t in o.tiers {
                 text.push_str(t.name);
                 text.push_str(t.scope);
             }
@@ -163,7 +147,6 @@ mod tests {
             text.push_str(s.body);
         }
         assert!(!text.to_lowercase().contains("neurofin"));
-        // The service and Thelivi are general AI assistants, not document tools.
         assert!(!text.to_lowercase().contains("document"));
     }
 }

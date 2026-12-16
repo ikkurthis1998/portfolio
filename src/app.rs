@@ -18,9 +18,9 @@ pub fn App() -> impl IntoView {
         <Title text="Sreemannarayana Ikkurthi — Software & Systems"/>
         <Meta name="description" content="From first principles to working products. Sreemannarayana Ikkurthi builds software systems across EV infrastructure, AI products, and computational engineering."/>
         <Link rel="preload" href="/assets/fonts/nunito-latin-wght-normal.woff2" as_="font" type_="font/woff2" crossorigin="anonymous"/>
-        <Link rel="stylesheet" href="/assets/v2.css?v=3"/>
+        <Link rel="stylesheet" href="/assets/v2.css?v=13"/>
         // Resume: .classic-resume is the printable document, .resume-page its on-screen theme.
-        <Link rel="stylesheet" href="/assets/resume.css?v=themed-2"/>
+        <Link rel="stylesheet" href="/assets/resume.css?v=themed-3"/>
         <Script src="/assets/html2pdf.bundle.min.js"/>
         <Script src="/assets/script.js?v=resume-themed-2"/>
         <Router>

@@ -1,5 +1,6 @@
+use super::projects::AppLinks;
 use super::ui::{DataError, Glyph, Icon, Loading, EMAIL};
-use crate::data::{fetch_portfolio_data, Experience, Project};
+use crate::data::{fetch_portfolio_data, Experience, Project, PROJECTS};
 use leptos::prelude::*;
 use leptos_meta::Title;
 
@@ -29,7 +30,7 @@ pub fn Resume() -> impl IntoView {
                         <section class="resume-summary"><h3 class="eyebrow">"Summary"</h3><p>{d.summary}</p></section>
                         <section class="resume-skills"><h3 class="eyebrow">"Technical Skills"</h3><ul class="topic-list">{d.skills.into_iter().map(|s| view! { <li>{s.name}</li> }).collect_view()}</ul></section>
                         <section class="resume-experience"><h3 class="eyebrow">"Experience"</h3>{d.experiences.into_iter().map(|e| view! { <ResumeExperienceItem experience=e/> }).collect_view()}</section>
-                        <section class="resume-projects"><h3 class="eyebrow">"Projects"</h3>{d.projects.into_iter().take(4).map(|p| view! { <ResumeProjectItem project=p/> }).collect_view()}</section>
+                        <section class="resume-projects"><h3 class="eyebrow">"Projects"</h3>{PROJECTS.iter().map(|p| view! { <ResumeProjectItem project=p/> }).collect_view()}</section>
                     </div>
                 }.into_any(),
                 Err(_) => view! { <DataError/> }.into_any()
@@ -64,13 +65,16 @@ fn ResumeExperienceItem(experience: Experience) -> impl IntoView {
 }
 
 #[component]
-fn ResumeProjectItem(project: Project) -> impl IntoView {
+fn ResumeProjectItem(project: &'static Project) -> impl IntoView {
     view! {
         <article class="resume-project-entry">
             <div class="resume-project-heading"><h4>{project.name}<span class="resume-language">" - "{project.language}</span></h4>
-                <a href=project.url target="_blank" rel="noopener noreferrer">"View project"</a>
+                {project.mobile.is_none().then(|| view! {
+                    <a href=project.url target="_blank" rel="noopener noreferrer">"View project"</a>
+                })}
             </div>
-            <p>{project.description}</p>
+            <p>{project.summary}</p>
+            <AppLinks project=project/>
         </article>
     }
 }

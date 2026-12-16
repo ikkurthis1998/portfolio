@@ -1,17 +1,85 @@
 use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+/// Only finished work with a public destination belongs in this catalog.
+/// Home, Work, project details and the printable resume share this order.
 pub struct Project {
-    pub name: String,
-    pub description: String,
-    pub language: String,
-    pub stars: i32,
-    pub url: String,
-    pub topics: Vec<String>,
-    #[serde(default)]
-    pub image: Option<String>,
+    pub name: &'static str,
+    pub slug: &'static str,
+    pub category: &'static str,
+    pub summary: &'static str,
+    pub description: &'static str,
+    pub language: &'static str,
+    pub url: &'static str,
+    pub mobile: Option<MobileApps>,
+    pub topics: &'static [&'static str],
+    pub art: ProjectArt,
 }
+
+pub struct MobileApps {
+    pub app_store: &'static str,
+    pub testflight: &'static str,
+    pub beta_guide: &'static str,
+    pub android_group: &'static str,
+    pub android_opt_in: &'static str,
+}
+
+pub enum ProjectArt {
+    AppIcon(&'static str),
+    Themed { light: &'static str, dark: &'static str },
+}
+
+pub const PROJECTS: &[Project] = &[
+    Project {
+        name: "Thelivi",
+        // Preserve the original public project URL.
+        slug: "intelligence",
+        category: "AI assistant",
+        summary: "An AI assistant for the web, iPhone, iPad and Android (beta). It searches your files and the web, cites sources and remembers context across chats.",
+        description: "I built Thelivi for the web, iPhone and iPad. The Android app is in closed beta. You can group chats and files by project, check the sources behind an answer and schedule recurring tasks such as a daily briefing.",
+        language: "Go, TypeScript, Swift, Kotlin",
+        url: "https://thelivi.isree.dev/",
+        mobile: Some(MobileApps {
+            app_store: "https://apps.apple.com/app/id6790257232",
+            testflight: "https://testflight.apple.com/join/dR5T36XP",
+            beta_guide: "https://thelivi.isree.dev/beta",
+            android_group: "https://groups.google.com/g/thelivi-testers",
+            android_opt_in: "https://play.google.com/apps/testing/dev.isree.intelligence",
+        }),
+        topics: &["Go", "Next.js", "SwiftUI", "Kotlin", "Temporal", "SurrealDB"],
+        art: ProjectArt::AppIcon("/assets/v2/thelivi-icon.svg"),
+    },
+    Project {
+        name: "Airfoil Analysis",
+        slug: "airfoil-analysis",
+        category: "Aerospace",
+        summary: "A Python tool that runs XFOIL simulations on airfoils from the University of Illinois database.",
+        description: "I built a Python tool to take airfoil coordinates from the UIUC database and run aerodynamic analyses in XFOIL. The repository includes an example notebook and sample results.",
+        language: "Python",
+        url: "https://github.com/ikkurthis1998/Airfoil_Analysis",
+        mobile: None,
+        topics: &["Python", "XFOIL", "Numerical analysis"],
+        art: ProjectArt::Themed {
+            light: "/assets/v2/project-airfoil-light.webp",
+            dark: "/assets/v2/project-airfoil-dark.webp",
+        },
+    },
+    Project {
+        name: "Genetic Algorithm Optimization",
+        slug: "genetic-algorithm-optimization",
+        category: "Algorithms",
+        summary: "A Python notebook that shows how a genetic algorithm searches for an optimum using contour plots.",
+        description: "I wrote this notebook for a multidisciplinary design optimization course at Amrita. It uses a genetic algorithm to optimize functions of several variables and visualizes the search on a contour plot.",
+        language: "Python",
+        url: "https://github.com/ikkurthis1998/Genetic-Algorithm-Python",
+        mobile: None,
+        topics: &["Python", "Genetic algorithms", "Optimization", "Visualization"],
+        art: ProjectArt::Themed {
+            light: "/assets/v2/project-ga-light.webp",
+            dark: "/assets/v2/project-ga-dark.webp",
+        },
+    },
+];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Experience {
@@ -37,7 +105,6 @@ pub struct Skill {
 pub struct PortfolioData {
     pub about: String,
     pub summary: String,
-    pub projects: Vec<Project>,
     pub experiences: Vec<Experience>,
     pub skills: Vec<Skill>,
 }
@@ -50,25 +117,6 @@ fn current_experiences() -> Vec<Experience> {
         .expect("checked-in experience content must be valid")
 }
 
-// Reviewed against Thelivi's README and Projects/Memory guides on 2026-09-14.
-// Apply to both preview and database content so every portfolio view stays consistent.
-#[cfg(feature = "ssr")]
-fn current_projects(mut projects: Vec<Project>) -> Vec<Project> {
-    for project in &mut projects {
-        if project.name.eq_ignore_ascii_case("Intelligence") || project.name.eq_ignore_ascii_case("Thelivi") {
-            project.name = "Thelivi".into();
-            project.url = "https://thelivi.isree.dev/".into();
-            project.image = Some("/assets/v2/project-thelivi-light.webp".into());
-            project.description = "Thelivi is a general AI assistant for ideas to explore, decisions to make and work to track. It searches the web and your files, remembers context, runs scheduled tasks and shows its sources. Built with Go, TypeScript, Temporal, and SurrealDB, with an embeddable assistant for websites.".into();
-        } else if project.name.eq_ignore_ascii_case("Airfoil Analysis") {
-            project.image = Some("/assets/v2/project-airfoil-light.webp".into());
-        } else if project.name.eq_ignore_ascii_case("Genetic Algorithm Optimization") {
-            project.image = Some("/assets/v2/project-ga-light.webp".into());
-        }
-    }
-    projects
-}
-
 #[server(FetchPortfolioData, "/api")]
 pub async fn fetch_portfolio_data() -> Result<PortfolioData, ServerFnError> {
     // An explicit development-only snapshot of already-public content for offline UI review.
@@ -77,18 +125,13 @@ pub async fn fetch_portfolio_data() -> Result<PortfolioData, ServerFnError> {
         let json = std::fs::read_to_string(path).map_err(|_| ServerFnError::new("Preview data unavailable"))?;
         let mut data: PortfolioData = serde_json::from_str(&json).map_err(|_| ServerFnError::new("Invalid preview data"))?;
         data.experiences = current_experiences();
-        data.projects = current_projects(data.projects);
         return Ok(data);
     }
     use crate::db::get_db;
     let db = get_db().await?;
 
-    // One round-trip: profile + the three ordered lists. Ordering is applied
-    // Rust-side from the migrated keys (display_order / start_date / seq) to
-    // avoid SurrealDB NULLS-LAST ordering quirks on small result sets.
+    // Experience and projects are curated in source.
     let sql = "SELECT about, summary FROM profile LIMIT 1;\n\
-               SELECT * FROM project;\n\
-               SELECT * FROM experience;\n\
                SELECT * FROM skill;";
     let r = db
         .query(sql)
@@ -111,25 +154,9 @@ pub async fn fetch_portfolio_data() -> Result<PortfolioData, ServerFnError> {
         .map(|s| s.to_string())
         .unwrap_or_else(|| about.clone());
 
-    // projects — order by display_order asc, then seq asc
-    let mut projects: Vec<(i64, i64, Project)> = r
-        .get(1)
-        .and_then(|v| v.as_array())
-        .map(|a| {
-            a.iter()
-                .filter_map(|o| {
-                    let p: Project = from_row(o, "project")?;
-                    Some((int_field(o, "display_order"), int_field(o, "seq"), p))
-                })
-                .collect()
-        })
-        .unwrap_or_default();
-    projects.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));
-    let projects: Vec<Project> = projects.into_iter().map(|(_, _, p)| p).collect();
-
     // Skills retain the database ordering; experience is curated in source.
     let mut skills: Vec<(i64, i64, Skill)> = r
-        .get(3)
+        .get(1)
         .and_then(|v| v.as_array())
         .map(|a| {
             a.iter()
@@ -146,7 +173,6 @@ pub async fn fetch_portfolio_data() -> Result<PortfolioData, ServerFnError> {
     Ok(PortfolioData {
         about,
         summary,
-        projects: current_projects(projects),
         experiences: current_experiences(),
         skills,
     })

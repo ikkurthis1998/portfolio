@@ -1,4 +1,4 @@
-use super::ui::{Chips, Contact, DataError, HowIWork, Loading, TextLink};
+use super::ui::{Chips, Contact, DataError, HowIWork, Loading, OrgLogo, TextLink};
 use crate::data::{Experience, fetch_portfolio_data};
 use leptos::prelude::*;
 use leptos_meta::Title;
@@ -40,10 +40,13 @@ pub fn AboutPage() -> impl IntoView {
 pub fn ExperienceCard(experience: Experience) -> impl IntoView {
     view! {
         <article class="card exp-card">
-            <div class="role">
-                <p class="t-caption c-3">{experience.duration}</p>
-                <h3 class="t-headline">{experience.title}</h3>
-                <p class="t-caption c-2">{experience.company}</p>
+            <div class="org">
+                <OrgLogo company=experience.company.clone()/>
+                <div class="org-text">
+                    <p class="t-caption c-3">{experience.duration}</p>
+                    <h3 class="t-headline">{experience.title}</h3>
+                    <p class="t-caption c-2">{experience.company}</p>
+                </div>
             </div>
             <div class="detail"><p class="t-prose">{experience.description}</p><Chips items=experience.technologies/></div>
         </article>

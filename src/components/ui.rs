@@ -1,13 +1,10 @@
-//! Shared v2 components: icons, product marks, links, chips, section headers and the
+//! Shared v2 components: icons, site mark, links, chips, section headers and the
 //! data states. Styling lives in public/assets/v2.css; tokens there follow the Figma
 //! variables, so these components only pick classes.
 use leptos::prelude::*;
 use leptos_router::hooks::use_location;
 
 pub const EMAIL: &str = "ikkurthis1998@gmail.com";
-pub const THELIVI_URL: &str = "https://thelivi.isree.dev";
-pub const THELIVI_IOS_URL: &str = "https://apps.apple.com/app/id6790257232";
-
 /// Lucide icons used by the design (24 grid, 1.75 stroke at every rendered size).
 #[derive(Clone, Copy, PartialEq)]
 pub enum Glyph {
@@ -54,87 +51,23 @@ pub fn Icon(glyph: Glyph, #[prop(default = 16)] size: u32, #[prop(optional)] cla
     }
 }
 
-/// Product marks, from the final isree-design v2 assets (24 grid, 1.8 round strokes,
-/// 1.6 pad dot, drawn in currentColor). isree.dev shows its "si" mark untiled in
-/// accent-text; the products show their rounded accent-fill tile (favicon.svg) with a
-/// white mark.
-#[derive(Clone, Copy, PartialEq)]
-pub enum Brand {
-    Isree,
-    Thelivi,
-    Vihari,
-    Suddhi,
-    Gamani,
-}
-
-impl Brand {
-    fn class(self) -> &'static str {
-        match self {
-            Brand::Isree => "mark-isree",
-            Brand::Thelivi => "mark-thelivi",
-            Brand::Vihari => "mark-vihari",
-            Brand::Suddhi => "mark-suddhi",
-            Brand::Gamani => "mark-gamani",
-        }
-    }
-
-    /// The mark's paths (mark.svg), in currentColor.
-    fn paths(self) -> AnyView {
-        match self {
-            // "si": circuit trace with 45° bends from a via ring up to a pad dot.
-            Brand::Isree => view! {
+#[component]
+fn SiteMark() -> impl IntoView {
+    view! {
+        <svg class="mark" width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                 <g transform="translate(0.2 -0.2)">
                     <circle cx="6.6" cy="18.4" r="1.3" stroke="currentColor" stroke-width="1.5" fill="none"/>
                     <path d="M8.1 18.4H12.4L14.6 16.2V15.6L13.4 14.4H10.6L9.4 13.2V12.6L11.6 10.4H14.6L16.4 8.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
                     <circle cx="16.4" cy="5.5" r="1.6" fill="currentColor"/>
                 </g>
-            }
-            .into_any(),
-            Brand::Thelivi => view! {
-                <path d="M18.04 10.21A6.3 6.3 0 1 1 13.79 5.96" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <circle cx="16.45" cy="7.55" r="1.6" fill="currentColor"/>
-            }
-            .into_any(),
-            Brand::Vihari => view! {
-                <g transform="translate(0.6 0.1)">
-                    <path d="M4.5 18C8.8 18 8.2 12.4 11.4 12.4C13.4 12.4 14.6 10.6 15.58 9.06" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    <circle cx="17.5" cy="6.5" r="1.6" fill="currentColor"/>
-                </g>
-            }
-            .into_any(),
-            Brand::Suddhi => view! {
-                <path d="M6.85 13.25L10.10 17.15L14.74 10.13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <circle cx="16.45" cy="7.55" r="1.6" fill="currentColor"/>
-            }
-            .into_any(),
-            Brand::Gamani => view! {
-                <g transform="translate(0.2 -0.2)">
-                    <path d="M6.8 16.4C7.9 15.4 8.2 14 8.2 12.2C8.2 9.6 9.7 7.9 11.6 7.9C13.5 7.9 15 9.6 15 12.2C15 14 15.3 15.4 16.4 16.4Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    <path d="M10.2 19H13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    <circle cx="16.6" cy="7.0" r="1.6" fill="currentColor"/>
-                </g>
-            }
-            .into_any(),
-        }
-    }
-}
-
-#[component]
-pub fn ProductMark(brand: Brand) -> impl IntoView {
-    let tiled = brand != Brand::Isree;
-    view! {
-        <svg class=format!("mark {}", brand.class()) width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-            {tiled.then(|| view! { <rect class="mark-tile" width="24" height="24" rx="5.5"/> }.into_any())}
-            {brand.paths()}
         </svg>
     }
-    .into_any()
 }
 
 /// Product lockup/isree.dev: mark + name, linking home.
 #[component]
 pub fn Lockup() -> impl IntoView {
-    view! { <a class="lockup" href="/" aria-label="isree.dev home"><ProductMark brand=Brand::Isree/><span>"isree.dev"</span></a> }
+    view! { <a class="lockup" href="/" aria-label="isree.dev home"><SiteMark/><span>"isree.dev"</span></a> }
 }
 
 /// Text link: Headline label with a trailing 16 icon. External links open in a new tab.
@@ -157,6 +90,28 @@ pub fn TextLink(
 #[component]
 pub fn BackLink(href: &'static str, label: String) -> impl IntoView {
     view! { <a class="back-link" href=href><Icon glyph=Glyph::ArrowLeft/><span>{label}</span></a> }
+}
+
+fn org_logo_path(company: &str) -> Option<&'static str> {
+    let c = company.to_lowercase();
+    if c.contains("neurofin") {
+        Some("/assets/v2/logo-neurofin.png")
+    } else if c.contains("bolt") {
+        Some("/assets/v2/logo-bolt.png")
+    } else if c.contains("space technology") {
+        Some("/assets/v2/logo-star.png")
+    } else if c.contains("amrita") {
+        Some("/assets/v2/logo-amrita.png")
+    } else {
+        None
+    }
+}
+
+#[component]
+pub fn OrgLogo(company: String) -> impl IntoView {
+    org_logo_path(&company).map(|src| view! {
+        <span class="org-logo"><img src=src alt="" width="32" height="32"/></span>
+    })
 }
 
 #[component]
@@ -252,4 +207,19 @@ pub fn DataError() -> impl IntoView {
             <a class="text-link" href=move || path.get() rel="external"><span class="label">"Reload page"</span><Icon glyph=Glyph::ArrowUpRight/></a>
         </div>
     }
+}
+
+#[test]
+fn organization_logos_match_the_experience_cards() {
+    for (company, logo) in [
+        ("Neurofin AI Technologies", "neurofin"),
+        ("Bolt.Earth", "bolt"),
+        ("Space Technology and Aeronautical Rocketry", "star"),
+        ("Amrita Vishwa Vidyapeetham, Coimbatore", "amrita"),
+    ] {
+        let src = org_logo_path(company).unwrap();
+        assert_eq!(src, format!("/assets/v2/logo-{logo}.png"));
+        assert!(std::path::Path::new("public").join(&src[1..]).is_file());
+    }
+    assert_eq!(org_logo_path("Unknown"), None);
 }

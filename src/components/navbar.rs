@@ -60,7 +60,7 @@ mod tests {
     #[test]
     fn work_stays_current_on_project_pages() {
         assert!(is_current("/projects", "/projects"));
-        assert!(is_current("/projects/intelligence", "/projects"));
+        assert!(is_current("/projects/airfoil-analysis", "/projects"));
         assert!(!is_current("/projectsx", "/projects"));
         assert!(!is_current("/", "/about"));
     }

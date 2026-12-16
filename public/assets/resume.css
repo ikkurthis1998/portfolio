@@ -70,6 +70,8 @@
 .classic-resume .resume-project-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 4px; }
 .classic-resume .resume-language { font-size: 12px; font-weight: 400; color: #64748b; font-style: italic; margin-left: 8px; }
 .classic-resume .resume-project-heading > a { font-size: 12px; color: #2563eb; white-space: nowrap; }
+.classic-resume .app-links { color: #2563eb; font-size: 12px; font-weight: 400; }
+.classic-resume .app-links a { min-height: 18px; }
 .classic-resume .resume-projects article p { font-size: 12px; line-height: 1.6; color: var(--r-muted); margin: 0 0 4px; }
 
 @media (max-width: 767px) {
@@ -119,11 +121,13 @@
   .resume-page .experience-row .company { color: var(--text-2); font-weight: 700; }
   .resume-page .experience-row .prose p { font-size: 15px; color: var(--text-2); text-align: left; }
   .resume-page .experience-row .topic-list li { background: none; color: var(--text-3); font-size: 12px; font-weight: 600; font-style: normal; }
-  .resume-page .resume-projects article { border-color: var(--border-card); border-radius: 12px; padding: 16px; }
+  .resume-page .resume-projects article { border-color: var(--border-card); border-radius: 12px; padding: 16px; container-type: inline-size; }
   .resume-page .resume-projects h4 { color: var(--text); }
   .resume-page .resume-language { color: var(--text-3); font-style: normal; font-weight: 600; }
   .resume-page .resume-project-heading > a { color: var(--accent-text); font-size: 13px; font-weight: 700; }
   .resume-page .resume-project-heading > a:hover { text-decoration: underline; }
+  .resume-page .app-links { color: var(--accent-text); font-size: 13px; font-weight: 700; }
+  .resume-page .app-links a { min-height: 24px; text-decoration: underline; }
   .resume-page .resume-projects article p { font-size: 13px; color: var(--text-2); }
 }
 @media screen and (max-width: 640px) {

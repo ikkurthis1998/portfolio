@@ -34,6 +34,8 @@ RUN apt-get update -y \
 
 # Copy the built binary and the site files
 COPY --from=builder /app/target/release/portfolio /app/
+# Leptos reads the asset hashes next to the server binary.
+COPY --from=builder /app/target/release/hash.txt /app/
 COPY --from=builder /app/target/site /app/site
 COPY --from=builder /app/Cargo.toml /app/
 # Static assets (images + scripts relocated off Supabase Storage) served at /assets/*.

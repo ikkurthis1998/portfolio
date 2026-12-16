@@ -52,6 +52,8 @@ required-features = ["ssr"]
 [package.metadata.leptos]
 # The name used by wasm-bindgen/cargo-leptos for the JS package
 output-name = "portfolio"
+# Keep cached JS and WebAssembly in sync across deployments.
+hash-files = true
 # The site root folder is where cargo-leptos generate all output
 site-root = "target/site"
 # The site-root relative folder where all compiled output (JS, WASM, CSS) is written
